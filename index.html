@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partha - AI Bot</title>
+    <style>
+        /* --- CSS Styling (No external stylesheets needed) --- */
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #e4e9f2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #chat-container {
+            width: 100%;
+            max-width: 450px;
+            height: 80vh;
+            max-height: 700px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #chat-header {
+            background-color: #2b2d42;
+            color: #ffffff;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #4cc9f0;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px #4cc9f0;
+        }
+
+        #chat-window {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: #f8f9fa;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bot-msg {
+            background-color: #e9ecef;
+            color: #212529;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .user-msg {
+            background-color: #4361ee;
+            color: #ffffff;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        #input-area {
+            display: flex;
+            padding: 15px;
+            background-color: #ffffff;
+            border-top: 1px solid #eaeaea;
+        }
+
+        #chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 24px;
+            outline: none;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        #chat-input:focus {
+            border-color: #4361ee;
+        }
+
+        #send-btn {
+            background-color: #4361ee;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            margin-left: 10px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        #send-btn:hover {
+            background-color: #3f37c9;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="chat-container">
+        <div id="chat-header">
+            <span class="status-dot"></span>
+            Partha AI
+        </div>
+        
+        <div id="chat-window">
+            </div>
+
+        <div id="input-area">
+            <input type="text" id="chat-input" placeholder="Ask Partha something..." autocomplete="off">
+            <button id="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const chatWindow = document.getElementById('chat-window');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        // Function to render messages in the UI
+        function appendMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            
+            if (sender === 'user') {
+                messageDiv.classList.add('user-msg');
+            } else {
+                messageDiv.classList.add('bot-msg');
+            }
+            
+            messageDiv.textContent = text;
+            chatWindow.appendChild(messageDiv);
+            
+            // Auto-scroll to the bottom
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        // Core logic for Partha AI
+        function generateParthaResponse(userText) {
+            const text = userText.toLowerCase();
+            let reply = "I am Partha. I process text purely in the browser right now. What else would you like to discuss?";
+
+            // Simple keyword-based rules
+            if (text.includes('hello') || text.includes('hi ')) {
+                reply = "Hello there! I'm Partha. How can I assist you today?";
+            } else if (text.includes('how are you')) {
+                reply = "I'm operating at 100% capacity! Thanks for asking. How are you?";
+            } else if (text.includes('who are you') || text.includes('your name')) {
+                reply = "My name is Partha. I'm your local browser-based AI assistant.";
+            } else if (text.includes('bye') || text.includes('goodbye')) {
+                reply = "Goodbye! It was great chatting with you.";
+            }
+
+            // Simulate a slight delay to make it feel like "typing"
+            setTimeout(() => {
+                appendMessage(reply, 'bot');
+            }, 600 + Math.random() * 400); 
+        }
+
+        // Handle sending a message
+        function handleSend() {
+            const userText = chatInput.value.trim();
+            if (userText === '') return; // Don't send empty messages
+
+            // 1. Show user message
+            appendMessage(userText, 'user');
+            
+            // 2. Clear input field
+            chatInput.value = '';
+            
+            // 3. Trigger Partha's response
+            generateParthaResponse(userText);
+        }
+
+        // Event Listeners
+        sendBtn.addEventListener('click', handleSend);
+
+        chatInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                handleSend();
+            }
+        });
+
+        // Initial Greeting when page loads
+        window.onload = () => {
+            setTimeout(() => {
+                appendMessage("Hi, I am Partha! Feel free to ask me anything.", 'bot');
+            }, 500);
+        };
+    </script>
+</body>
+</html>
